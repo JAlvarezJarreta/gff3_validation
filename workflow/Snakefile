@@ -1,0 +1,60 @@
+"""
+GFF3 Validation and Sequence-ID Normalisation Pipeline
+=======================================================
+
+Validates a GFF3 file against the genometools suite, optionally repairs it,
+reconciles all sequence-region IDs with the canonical INSDC accessions reported
+by NCBI for the supplied assembly accession, and produces a gzip-compressed
+final GFF3 together with a plain-text curator report of every change made.
+
+Usage
+-----
+    # Local workstation
+    snakemake --profile profiles/default
+
+    # HPC / SLURM  (requires snakemake-executor-plugin-slurm)
+    snakemake --profile profiles/slurm
+
+    # With containers (Apptainer / Singularity)
+    snakemake --profile profiles/default --sdm conda apptainer
+
+Configuration
+-------------
+    Edit config/config.yaml before running, or pass values on the command line:
+        snakemake --profile profiles/default \
+                  --config gff3=my.gff3 assembly_accession=GCA_000001405.15
+"""
+
+configfile: "config/config.yaml"
+
+include: "rules/common.smk"
+include: "rules/validate.smk"
+include: "rules/assembly.smk"
+include: "rules/seqids.smk"
+
+
+onstart:
+    print("\n--- GFF3 validation pipeline started ---\n")
+
+
+onsuccess:
+    print(
+        f"\n--- Pipeline finished successfully. ---\n"
+        f"    Final GFF3     : {OUTDIR}/final/{GFF3_STEM}.final.gff3.gz\n"
+        f"    Curator report : {OUTDIR}/curator_report.txt\n"
+    )
+
+
+onerror:
+    print(
+        "\n--- Pipeline encountered an error. "
+        f"Check logs under {OUTDIR}/logs/ for details. ---\n"
+    )
+
+
+rule all:
+    """Collect all final outputs to drive the full pipeline."""
+    default_target: True
+    input:
+        OUTDIR / "final" / f"{GFF3_STEM}.final.gff3.gz",
+        OUTDIR / "curator_report.txt",

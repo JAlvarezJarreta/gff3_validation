@@ -1,0 +1,38 @@
+# ──────────────────────────────────────────────────────────────────────────────
+# GFF3 Validation Pipeline – Main Configuration
+# ──────────────────────────────────────────────────────────────────────────────
+#
+# Copy this file, fill in the values for your run, and pass it to Snakemake:
+#
+#   snakemake --profile profiles/default --config gff3=my.gff3 \
+#             assembly_accession=GCA_000001405.15
+#
+# or edit the defaults below and run:
+#
+#   snakemake --profile profiles/default
+
+# Path to the input GFF3 file.
+# Accepted formats : .gff3  |  .gff  |  .gff3.gz  |  .gff.gz
+# URL support is planned for a future release; use a local path for now.
+gff3: "path/to/input.gff3"
+
+# NCBI assembly accession.
+#   GCA_*  →  GenBank assembly; canonical IDs will be GenBank accessions
+#             (e.g. CM000663.2)
+#   GCF_*  →  RefSeq assembly;  canonical IDs will be RefSeq accessions
+#             (e.g. NC_000001.11)
+assembly_accession: "GCA_000001405.15"
+
+# Directory where all pipeline outputs will be written.
+outdir: "results"
+
+# Behaviour when a sequence ID in the GFF3 cannot be matched to any known
+# synonym in the NCBI assembly report:
+#
+#   false (default) – halt the pipeline immediately so the problem can be
+#                     investigated; no output is produced for that run.
+#   true            – remove ALL features on that sequence region from the
+#                     output GFF3 and document them in the curator report.
+#                     Use this only when the missing regions are expected
+#                     (e.g. unplaced scaffolds absent from the assembly).
+allow_unmatched_seqids: false
