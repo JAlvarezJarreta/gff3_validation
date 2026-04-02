@@ -1,0 +1,30 @@
+$schema: "http://json-schema.org/draft-07/schema#"
+description: "Configuration schema for the GFF3 validation and sequence-ID normalisation pipeline."
+type: object
+properties:
+  gff3:
+    type: string
+    description: >
+      Path to the input GFF3 file (.gff3, .gff, .gff3.gz, .gff.gz).
+  assembly_accession:
+    type: string
+    pattern: "^GC[AF]_[0-9]+\\.[0-9]+$"
+    description: >
+      NCBI assembly accession.  Must start with GCA_ (GenBank) or GCF_ (RefSeq)
+      followed by digits, a dot, and a version number.
+  outdir:
+    type: string
+    description: "Directory where all pipeline outputs will be written."
+    default: "results"
+  allow_unmatched_seqids:
+    type: boolean
+    description: >
+      When false (default) the pipeline halts on any seqid that cannot be
+      matched to the assembly report.  When true, unmatched seqids and all
+      their features are removed from the output and logged in the curator
+      report.
+    default: false
+required:
+  - gff3
+  - assembly_accession
+additionalProperties: false

@@ -1,0 +1,18 @@
+# ──────────────────────────────────────────────────────────────────────────────
+# Default profile – local / workstation execution
+# Usage:  snakemake --profile profiles/default
+# ──────────────────────────────────────────────────────────────────────────────
+
+snakefile: workflow/Snakefile
+
+# Use conda environments defined in workflow/envs/*.yaml.
+# Switch to  software-deployment-method: apptainer  or
+#            software-deployment-method: conda apptainer
+# to run inside containers (requires Apptainer/Singularity).
+software-deployment-method: conda
+conda-frontend: mamba          # falls back to conda if mamba is unavailable
+
+cores: 4                       # adjust to the number of available CPU cores
+rerun-incomplete: true
+printshellcmds: true
+show-failed-logs: true

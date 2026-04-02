@@ -1,0 +1,44 @@
+# ──────────────────────────────────────────────────────────────────────────────
+# SLURM profile – HPC cluster execution
+# Usage:  snakemake --profile profiles/slurm
+#
+# Prerequisites:
+#   pip install snakemake-executor-plugin-slurm
+#   (or: conda install -c conda-forge snakemake-executor-plugin-slurm)
+# ──────────────────────────────────────────────────────────────────────────────
+
+snakefile: workflow/Snakefile
+executor: slurm
+
+software-deployment-method: conda
+conda-frontend: mamba
+
+# Maximum number of jobs submitted to the scheduler at the same time.
+jobs: 20
+
+rerun-incomplete: true
+printshellcmds: false
+show-failed-logs: true
+
+# ── Default resources for every rule ─────────────────────────────────────────
+# Override per-rule in the set-resources section below.
+default-resources:
+  mem_mb: 4096
+  runtime: 60          # minutes
+  cpus_per_task: 1
+  slurm_partition: "main"   # change to match your cluster's partition name
+
+# ── Per-rule resource overrides ───────────────────────────────────────────────
+set-resources:
+  fetch_assembly_report:
+    runtime: 30
+    mem_mb: 1024
+  validate_gff3:
+    runtime: 120         # large GFF3 files can take time
+    mem_mb: 8192
+  check_fix_seqids:
+    runtime: 60
+    mem_mb: 4096
+  generate_report:
+    runtime: 30
+    mem_mb: 2048
